@@ -1,0 +1,88 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in with your IntelliFire app account",
+        "description": "Use the same email and password you use in the IntelliFire app to control your SimpliFire Inception.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        }
+      },
+      "pick_fireplace": {
+        "title": "Choose your Inception",
+        "description": "This account has more than one fireplace. Choose the SimpliFire Inception.",
+        "data": {
+          "serial": "Fireplace"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The IntelliFire cloud rejected the saved account details. Enter them again.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The email or password was not accepted.",
+      "cannot_connect": "Could not reach the IntelliFire cloud. Try again later.",
+      "no_fireplaces": "No fireplaces are registered to this account. Set the Inception up in the IntelliFire app first.",
+      "fireplace_missing": "This account no longer lists the fireplace that was set up.",
+      "unknown": "Unexpected error. Check the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This fireplace is already set up.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Display mode values",
+        "description": "The Inception picks its screen mode from a value of 0, 1 or 2. If the display mode shown in Home Assistant doesn't match the fireplace, change each mode in the IntelliFire app, read the \"Power value\" sensor, and enter the numbers here.",
+        "data": {
+          "power_value_off": "Value for Off",
+          "power_value_logs_only": "Value for Logs only",
+          "power_value_full_flame": "Value for Full flame"
+        }
+      }
+    },
+    "error": {
+      "duplicate_values": "Each mode needs a different value."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "problem": { "name": "Problem" }
+    },
+    "climate": {
+      "thermostat": { "name": "Thermostat" }
+    },
+    "light": {
+      "light": { "name": "Light" }
+    },
+    "number": {
+      "sleep_timer": { "name": "Sleep timer" }
+    },
+    "select": {
+      "display_mode": {
+        "name": "Display mode",
+        "state": {
+          "off": "Off",
+          "logs_only": "Logs only",
+          "full_flame": "Full flame"
+        }
+      }
+    },
+    "sensor": {
+      "temperature": { "name": "Room temperature" },
+      "timer_remaining": { "name": "Timer remaining" },
+      "power_value": { "name": "Power value" }
+    },
+    "switch": {
+      "heater": { "name": "Heater" }
+    }
+  }
+}

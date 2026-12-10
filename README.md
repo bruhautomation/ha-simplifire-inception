@@ -11,7 +11,7 @@ Checked against the SF-INC36 owner's manual (4200-900 Rev F, 2/24), the Inceptio
 | Inception feature | In Home Assistant | Sent to the cloud as |
 |---|---|---|
 | Display on / off (remote power button) | Fireplace switch, Display mode select | `power` = 0 off |
-| Flame on / logs only (remote flame buttons) | Display mode select: Off, Logs only, Full flame | `power` = 1 logs only, 2 flames |
+| Flame on / logs only (remote flame buttons) | Display mode select: Off, Logs only, Full flame | `power` = 1 full flame, 2 logs only |
 | Heater on / off | Heater switch | `pilot` = 0 / 1 |
 | Thermostat, 6°C/43°F to 37°C/99°F | Thermostat (climate) | `setpoint` in hundredths of a °C, 0 = off |
 | Lights: Off / Low / Medium / High | Light with three brightness levels | `light` = 0 to 3 |
@@ -58,7 +58,7 @@ Requires Home Assistant 2025.2 or newer. The integration icon shows from Home As
 
 ## Display mode values
 
-Hearth & Home describe the Inception's screen modes as power values **0 = Off, 1 = Logs only, 2 = Full flame**, which matches the three display states on the remote. If Home Assistant ever shows the wrong mode:
+The Inception's screen modes are power values **0 = Off, 1 = Full flame, 2 = Logs only**, confirmed on a real fireplace. (Hearth & Home's public description listed 1 and 2 the other way round, and version 0.1.0 followed it.) If Home Assistant ever shows the wrong mode:
 
 1. Open the fireplace's device page and find the **Power value** sensor.
 2. Switch between each mode in the IntelliFire app and note the value for each one.

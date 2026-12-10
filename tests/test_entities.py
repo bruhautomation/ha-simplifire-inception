@@ -46,10 +46,10 @@ async def test_entities_created(hass: HomeAssistant, mock_cloud, config_entry) -
     assert hass.states.get("binary_sensor.living_room_problem").state == STATE_OFF
 
 
-async def test_display_mode_sends_power_2(
+async def test_display_mode_sends_expected_power(
     hass: HomeAssistant, mock_cloud, config_entry
 ) -> None:
-    """The core Inception fix: full flame needs power=2."""
+    """Full flame is power=1 and logs only is power=2 on a real Inception."""
     await setup(hass, mock_cloud, config_entry)
     await hass.services.async_call(
         "select",
@@ -57,7 +57,7 @@ async def test_display_mode_sends_power_2(
         {ATTR_ENTITY_ID: "select.living_room_display_mode", "option": "full_flame"},
         blocking=True,
     )
-    assert sent_commands(mock_cloud) == ["power=2"]
+    assert sent_commands(mock_cloud) == ["power=1"]
     assert hass.states.get("select.living_room_display_mode").state == "full_flame"
     assert hass.states.get("switch.living_room").state == STATE_ON
 
@@ -67,7 +67,7 @@ async def test_display_mode_sends_power_2(
         {ATTR_ENTITY_ID: "select.living_room_display_mode", "option": "logs_only"},
         blocking=True,
     )
-    assert sent_commands(mock_cloud)[-1] == "power=1"
+    assert sent_commands(mock_cloud)[-1] == "power=2"
 
 
 async def test_fireplace_switch(hass: HomeAssistant, mock_cloud, config_entry) -> None:
@@ -78,7 +78,7 @@ async def test_fireplace_switch(hass: HomeAssistant, mock_cloud, config_entry) -
     await hass.services.async_call(
         "switch", "turn_off", {ATTR_ENTITY_ID: "switch.living_room"}, blocking=True
     )
-    assert sent_commands(mock_cloud) == ["power=2", "power=0"]
+    assert sent_commands(mock_cloud) == ["power=1", "power=0"]
 
 
 async def test_heater_uses_pilot(hass: HomeAssistant, mock_cloud, config_entry) -> None:

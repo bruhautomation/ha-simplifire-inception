@@ -12,15 +12,16 @@ MODEL: Final = "Inception"
 CONF_SERIAL: Final = "serial"
 
 # The Inception reuses the IntelliFire "power" field to choose what the screen
-# shows. Hearth & Home described the values as 0, 1 and 2, but the public
-# description was ambiguous, so the mapping can be changed in the options.
+# shows. Confirmed on a real Inception: 0 = off, 1 = full flame, 2 = logs only
+# (Hearth & Home's public description had 1 and 2 the other way round). The
+# mapping can still be changed in the options.
 CONF_POWER_OFF: Final = "power_value_off"
 CONF_POWER_LOGS: Final = "power_value_logs_only"
 CONF_POWER_FULL: Final = "power_value_full_flame"
 
 DEFAULT_POWER_OFF: Final = 0
-DEFAULT_POWER_LOGS: Final = 1
-DEFAULT_POWER_FULL: Final = 2
+DEFAULT_POWER_LOGS: Final = 2
+DEFAULT_POWER_FULL: Final = 1
 
 DISPLAY_OFF: Final = "off"
 DISPLAY_LOGS: Final = "logs_only"

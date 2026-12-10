@@ -40,15 +40,25 @@ The owner's manual says some features "can only be accessed through the applianc
 
 ## Install
 
-**With HACS:** add this repository as a custom repository (category: Integration), install "SimpliFire Inception", then restart Home Assistant.
+**With HACS (recommended):**
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=OWNER&repository=ha-simplifire-inception&category=integration)
+
+Or in HACS, open the menu, choose **Custom repositories**, and add `https://github.com/OWNER/ha-simplifire-inception` with the type **Integration**. Then install **SimpliFire Inception** and restart Home Assistant.
 
 **By hand:** copy `custom_components/simplifire_inception` into your Home Assistant `config/custom_components/` folder, then restart.
 
-Then go to **Settings > Devices & services > Add integration > SimpliFire Inception** and sign in with your IntelliFire app email and password. If the account has more than one fireplace, you'll be asked to pick the Inception.
+**Then set it up:**
 
-## Checking the display mode mapping
+[![Open your Home Assistant instance and start setting up SimpliFire Inception.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=simplifire_inception)
 
-Hearth & Home described the Inception's screen modes as power values 0, 1 and 2, but the public description was ambiguous. The defaults are **0 = Off, 1 = Logs only, 2 = Full flame**. To confirm them:
+Or go to **Settings > Devices & services > Add integration > SimpliFire Inception**. Sign in with your IntelliFire app email and password. If the account has more than one fireplace, pick the Inception.
+
+Requires Home Assistant 2025.2 or newer. The integration icon shows from Home Assistant 2026.3.
+
+## Display mode values
+
+Hearth & Home describe the Inception's screen modes as power values **0 = Off, 1 = Logs only, 2 = Full flame**, which matches the three display states on the remote. If Home Assistant ever shows the wrong mode:
 
 1. Open the fireplace's device page and find the **Power value** sensor.
 2. Switch between each mode in the IntelliFire app and note the value for each one.
@@ -59,6 +69,11 @@ Hearth & Home described the Inception's screen modes as power values 0, 1 and 2,
 - **Cloud only:** this uses the unofficial IntelliFire cloud API (`iftapi.net`), so it needs internet access and may break if Hearth & Home change it.
 - **Polling:** status is checked every 15 seconds. Changes made in Home Assistant show straight away.
 - **Diagnostics:** the diagnostics download includes the raw status from the cloud, with the account details and serial number removed. Please attach it to bug reports.
+
+## Releasing
+
+1. Update `version` in `custom_components/simplifire_inception/manifest.json`.
+2. Commit, then publish a GitHub release whose tag matches the version (for example `v1.0.0`). A check fails the release if they differ.
 
 ## Development
 

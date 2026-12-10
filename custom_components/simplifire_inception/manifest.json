@@ -1,13 +1,15 @@
 {
   "domain": "simplifire_inception",
   "name": "SimpliFire Inception",
-  "codeowners": [],
+  "codeowners": [
+    "@bruhautomation"
+  ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/OWNER/ha-simplifire-inception",
+  "documentation": "https://github.com/bruhautomation/ha-simplifire-inception",
   "integration_type": "device",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/OWNER/ha-simplifire-inception/issues",
+  "issue_tracker": "https://github.com/bruhautomation/ha-simplifire-inception/issues",
   "requirements": [],
   "version": "0.1.0"
 }

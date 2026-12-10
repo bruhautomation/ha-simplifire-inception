@@ -42,9 +42,9 @@ The owner's manual says some features "can only be accessed through the applianc
 
 **With HACS (recommended):**
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=OWNER&repository=ha-simplifire-inception&category=integration)
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bruhautomation&repository=ha-simplifire-inception&category=integration)
 
-Or in HACS, open the menu, choose **Custom repositories**, and add `https://github.com/OWNER/ha-simplifire-inception` with the type **Integration**. Then install **SimpliFire Inception** and restart Home Assistant.
+Or in HACS, open the menu, choose **Custom repositories**, and add `https://github.com/bruhautomation/ha-simplifire-inception` with the type **Integration**. Then install **SimpliFire Inception** and restart Home Assistant.
 
 **By hand:** copy `custom_components/simplifire_inception` into your Home Assistant `config/custom_components/` folder, then restart.
 
@@ -78,8 +78,10 @@ Hearth & Home describe the Inception's screen modes as power values **0 = Off, 1
 ## Development
 
 ```
-pip install pytest-homeassistant-custom-component aioresponses
-pytest
+pip install -r requirements_test.txt
+python -m pytest
 ```
+
+Tests run in CI on every push and pull request, along with HACS and hassfest validation. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 Not affiliated with SimpliFire, IntelliFire or Hearth & Home Technologies.

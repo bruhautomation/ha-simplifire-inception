@@ -55,16 +55,24 @@
   },
   "entity": {
     "binary_sensor": {
-      "problem": { "name": "Problem" }
+      "problem": {
+        "name": "Problem"
+      }
     },
     "climate": {
-      "thermostat": { "name": "Thermostat" }
+      "thermostat": {
+        "name": "Thermostat"
+      }
     },
     "light": {
-      "light": { "name": "Light" }
+      "light": {
+        "name": "Light"
+      }
     },
     "number": {
-      "sleep_timer": { "name": "Sleep timer" }
+      "sleep_timer": {
+        "name": "Sleep timer"
+      }
     },
     "select": {
       "display_mode": {
@@ -77,12 +85,45 @@
       }
     },
     "sensor": {
-      "temperature": { "name": "Room temperature" },
-      "timer_remaining": { "name": "Timer remaining" },
-      "power_value": { "name": "Power value" }
+      "temperature": {
+        "name": "Room temperature"
+      },
+      "timer_remaining": {
+        "name": "Timer remaining"
+      },
+      "power_value": {
+        "name": "Power value"
+      }
     },
     "switch": {
-      "heater": { "name": "Heater" }
+      "heater": {
+        "name": "Heater"
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Send command (advanced)",
+      "description": "Sends a raw IntelliFire cloud command, such as power=2, to the fireplace. Use it to test whether the Inception accepts commands for settings this integration doesn't cover yet. The cloud rejects names it doesn't know.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Fireplace",
+          "description": "The SimpliFire Inception to send to."
+        },
+        "command": {
+          "name": "Command",
+          "description": "Command name: lowercase letters, numbers and underscores."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Whole number from 0 to 10800."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": {
+      "message": "That SimpliFire Inception isn't set up or isn't loaded."
     }
   }
 }

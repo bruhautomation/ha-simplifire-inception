@@ -29,13 +29,21 @@ DISPLAY_MODES: Final = [DISPLAY_OFF, DISPLAY_LOGS, DISPLAY_FULL]
 
 SCAN_INTERVAL: Final = timedelta(seconds=15)
 
-# Thermostat limits in Celsius (the API takes hundredths of a degree).
-MIN_SETPOINT_C: Final = 5.0
+# Thermostat limits in Celsius, from the owner's manual menu (6°C/43°F to
+# 37°C/99°F). The API takes hundredths of a degree.
+MIN_SETPOINT_C: Final = 6.0
 MAX_SETPOINT_C: Final = 37.0
 DEFAULT_SETPOINT_C: Final = 21.0
 
-# Sleep timer limit in minutes (the API takes seconds, up to 10800).
-MAX_TIMER_MINUTES: Final = 180
+# Sleep timer in minutes, from the owner's manual menu (15 to 120 minutes).
+# The API takes seconds.
+MAX_TIMER_MINUTES: Final = 120
+TIMER_STEP_MINUTES: Final = 15
+
+SERVICE_SEND_COMMAND: Final = "send_command"
+ATTR_CONFIG_ENTRY_ID: Final = "config_entry_id"
+ATTR_COMMAND: Final = "command"
+ATTR_VALUE: Final = "value"
 
 # Error code 6 only says the fan starts after a short delay; it is not a fault.
 INFORMATIONAL_ERROR_CODES: Final = {6}

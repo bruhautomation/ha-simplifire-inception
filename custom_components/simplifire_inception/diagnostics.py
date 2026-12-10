@@ -24,4 +24,7 @@ async def async_get_config_entry_diagnostics(
         "options": dict(entry.options),
         "display_mode": coordinator.display_mode,
         "raw_poll": async_redact_data(coordinator.data.raw, TO_REDACT),
+        "unrecognized_fields": async_redact_data(
+            coordinator.data.unknown_fields, TO_REDACT
+        ),
     }

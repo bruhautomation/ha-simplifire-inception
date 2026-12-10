@@ -56,6 +56,7 @@ class InceptionCoordinator(DataUpdateCoordinator[InceptionState]):
         )
         self.client = client
         self.serial: str = entry.data[CONF_SERIAL]
+        self._reported_unknown: set[str] = set()
 
     @property
     def display_values(self) -> dict[str, int]:
@@ -78,11 +79,19 @@ class InceptionCoordinator(DataUpdateCoordinator[InceptionState]):
 
     async def _async_update_data(self) -> InceptionState:
         try:
-            return await self.client.async_poll(self.serial)
+            state = await self.client.async_poll(self.serial)
         except SimpliFireAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except SimpliFireError as err:
             raise UpdateFailed(str(err)) from err
+        if new := set(state.unknown_fields) - self._reported_unknown:
+            self._reported_unknown |= new
+            _LOGGER.info(
+                "Inception reports status fields this integration doesn't use: %s. "
+                "Please share the diagnostics download so they can be supported",
+                ", ".join(sorted(new)),
+            )
+        return state
 
     async def async_send(self, command: str, value: int) -> None:
         """Send a command and show the result straight away.
@@ -98,3 +107,14 @@ class InceptionCoordinator(DataUpdateCoordinator[InceptionState]):
         except SimpliFireError as err:
             raise HomeAssistantError(f"SimpliFire command failed: {err}") from err
         self.async_set_updated_data(self.data.with_command(command, value))
+
+    async def async_send_raw(self, command: str, value: int) -> None:
+        """Send a command with no entity, then re-read the status."""
+        try:
+            await self.client.async_send_raw_command(self.serial, command, value)
+        except SimpliFireAuthError as err:
+            self.config_entry.async_start_reauth(self.hass)
+            raise HomeAssistantError(f"SimpliFire login failed: {err}") from err
+        except SimpliFireError as err:
+            raise HomeAssistantError(f"SimpliFire command failed: {err}") from err
+        await self.async_request_refresh()

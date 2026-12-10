@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -43,6 +44,49 @@ COMMAND_TO_POLL_KEY: dict[str, str] = {
     CMD_SETPOINT: "setpoint",
     CMD_TIME_REMAINING: "timeremaining",
 }
+
+# Poll fields this integration understands or knows to be unused on the
+# Inception. Anything else is reported in diagnostics, because the Inception's
+# backgrounds, sound effects, volume and screen brightness have no publicly
+# documented cloud fields yet.
+KNOWN_POLL_KEYS: frozenset[str] = frozenset(
+    {
+        "battery",
+        "brand",
+        "ecm_latency",
+        "errors",
+        "fanspeed",
+        "feature_fan",
+        "feature_light",
+        "feature_thermostat",
+        "firmware_version",
+        "firmware_version_string",
+        "height",
+        "hot",
+        "ipv4_address",
+        "light",
+        "name",
+        "pilot",
+        "power",
+        "power_vent",
+        "prepurge",
+        "remote_connection_quality",
+        "remote_downtime",
+        "remote_uptime",
+        "schedule_enable",
+        "serial",
+        "setpoint",
+        "temperature",
+        "thermostat",
+        "timer",
+        "timeremaining",
+        "uptime",
+    }
+)
+
+# Limits for the advanced send_command service.
+RAW_COMMAND_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+RAW_VALUE_RANGE = (0, 10800)
 
 
 class SimpliFireError(Exception):
@@ -149,6 +193,11 @@ class InceptionState:
         return self.raw.get("firmware_version_string") or self.raw.get(
             "firmware_version"
         )
+
+    @property
+    def unknown_fields(self) -> dict[str, Any]:
+        """Poll fields this integration doesn't use yet."""
+        return {k: v for k, v in self.raw.items() if k not in KNOWN_POLL_KEYS}
 
     def with_command(self, command: str, value: int) -> InceptionState:
         """Return a copy that reflects a command the cloud accepted."""
@@ -276,6 +325,24 @@ class SimpliFireCloudClient:
             raise SimpliFireCommandError(
                 f"{command}={value} is outside {low} to {high}"
             )
+        await self._post_command(serial, command, value)
+
+    async def async_send_raw_command(
+        self, serial: str, command: str, value: int
+    ) -> None:
+        """Send a command this integration has no entity for.
+
+        Only used by the advanced send_command service, to find out whether
+        the Inception accepts commands for its menu-only settings.
+        """
+        if not RAW_COMMAND_PATTERN.match(command):
+            raise SimpliFireCommandError(f"{command!r} is not a valid command name")
+        low, high = RAW_VALUE_RANGE
+        if not low <= value <= high:
+            raise SimpliFireCommandError(f"{value} is outside {low} to {high}")
+        await self._post_command(serial, command, value)
+
+    async def _post_command(self, serial: str, command: str, value: int) -> None:
         resp = await self._request(
             "POST", f"{serial}//apppost", data=f"{command}={value}".encode()
         )

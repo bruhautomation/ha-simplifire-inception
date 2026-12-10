@@ -248,3 +248,88 @@ async def test_diagnostics_redacts(
     assert diag["entry"]["password"] == "**REDACTED**"
     assert diag["entry"]["username"] == "**REDACTED**"
     assert diag["raw_poll"]["power"] == "0"
+
+
+async def test_sleep_timer_rounds_to_15_minutes(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    """The Inception menu offers 15 to 120 minutes in 15-minute steps."""
+    await setup(hass, mock_cloud, config_entry)
+    state = hass.states.get("number.living_room_sleep_timer")
+    assert state.attributes["max"] == 120
+    assert state.attributes["step"] == 15
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {ATTR_ENTITY_ID: "number.living_room_sleep_timer", "value": 50},
+        blocking=True,
+    )
+    assert sent_commands(mock_cloud) == ["time_remaining=2700"]
+
+
+async def test_thermostat_range_matches_manual(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    await setup(hass, mock_cloud, config_entry)
+    state = hass.states.get("climate.living_room_thermostat")
+    assert state.attributes["min_temp"] == 6
+    assert state.attributes["max_temp"] == 37
+
+
+async def test_send_command_service(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    await setup(hass, mock_cloud, config_entry)
+    await hass.services.async_call(
+        "simplifire_inception",
+        "send_command",
+        {"config_entry_id": config_entry.entry_id, "command": "background", "value": 3},
+        blocking=True,
+    )
+    assert sent_commands(mock_cloud) == ["background=3"]
+
+
+async def test_send_command_service_rejects_bad_names(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    await setup(hass, mock_cloud, config_entry)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            "simplifire_inception",
+            "send_command",
+            {
+                "config_entry_id": config_entry.entry_id,
+                "command": "power=2&pilot",
+                "value": 1,
+            },
+            blocking=True,
+        )
+    assert sent_commands(mock_cloud) == []
+
+
+async def test_send_command_service_unknown_entry(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    await setup(hass, mock_cloud, config_entry)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            "simplifire_inception",
+            "send_command",
+            {"config_entry_id": "nope", "command": "power", "value": 1},
+            blocking=True,
+        )
+
+
+async def test_unknown_fields_reported(
+    hass: HomeAssistant, mock_cloud, config_entry, caplog
+) -> None:
+    from custom_components.simplifire_inception.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    await setup(
+        hass, mock_cloud, config_entry, poll={**POLL, "background": "4", "volume": "2"}
+    )
+    assert "background, volume" in caplog.text
+    diag = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert diag["unrecognized_fields"] == {"background": "4", "volume": "2"}

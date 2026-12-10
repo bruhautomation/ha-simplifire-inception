@@ -1,0 +1,20 @@
+send_command:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: simplifire_inception
+    command:
+      required: true
+      example: "background"
+      selector:
+        text:
+    value:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 0
+          max: 10800
+          mode: box

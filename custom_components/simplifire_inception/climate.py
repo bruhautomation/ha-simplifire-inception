@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from homeassistant.components.climate import (
@@ -13,6 +14,7 @@ from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import const
 from .api import CMD_SETPOINT
 from .const import DEFAULT_SETPOINT_C, MAX_SETPOINT_C, MIN_SETPOINT_C
 from .coordinator import InceptionConfigEntry, InceptionCoordinator
@@ -69,7 +71,19 @@ class InceptionThermostat(InceptionEntity, ClimateEntity):
         return self._last_setpoint
 
     async def _async_set_setpoint(self, celsius: float) -> None:
-        await self.coordinator.async_send(CMD_SETPOINT, round(celsius * 100))
+        """Send a target, turning the thermostat on first if it is off.
+
+        On the Inception, writing a target while the thermostat is off only
+        turns the thermostat on and keeps the old target; a second write sets
+        the new one. (Seen by an Inception owner testing the IntelliFire web
+        interface; writing 0 turns the thermostat off.)
+        """
+        value = round(celsius * 100)
+        was_on = self.coordinator.data.thermostat_on
+        await self.coordinator.async_send(CMD_SETPOINT, value)
+        if not was_on:
+            await asyncio.sleep(const.THERMOSTAT_SECOND_WRITE_DELAY)
+            await self.coordinator.async_send(CMD_SETPOINT, value)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set a new target; this also turns the thermostat on."""

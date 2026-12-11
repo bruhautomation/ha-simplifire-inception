@@ -6,7 +6,12 @@ import aiohttp
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
@@ -46,7 +51,7 @@ PLATFORMS: list[Platform] = [
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the advanced send_command service."""
 
-    async def _send_command(call: ServiceCall) -> None:
+    async def _send_command(call: ServiceCall) -> ServiceResponse:
         entry = hass.config_entries.async_get_entry(call.data[ATTR_CONFIG_ENTRY_ID])
         if (
             entry is None
@@ -57,12 +62,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 translation_domain=DOMAIN, translation_key="entry_not_loaded"
             )
         coordinator: InceptionCoordinator = entry.runtime_data
-        await coordinator.async_send_raw(
+        return await coordinator.async_send_raw(
             call.data[ATTR_COMMAND].strip().lower(), call.data[ATTR_VALUE]
         )
 
     hass.services.async_register(
-        DOMAIN, SERVICE_SEND_COMMAND, _send_command, schema=SEND_COMMAND_SCHEMA
+        DOMAIN,
+        SERVICE_SEND_COMMAND,
+        _send_command,
+        schema=SEND_COMMAND_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     return True
 

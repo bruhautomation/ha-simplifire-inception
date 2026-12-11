@@ -117,7 +117,42 @@ async def test_thermostat(hass: HomeAssistant, mock_cloud, config_entry) -> None
         {ATTR_ENTITY_ID: "climate.living_room_thermostat", "hvac_mode": "heat"},
         blocking=True,
     )
-    assert sent_commands(mock_cloud) == ["setpoint=2250", "setpoint=0", "setpoint=2250"]
+    # Turning on from off writes twice: the first write only turns the
+    # thermostat on, the second sets the target.
+    assert sent_commands(mock_cloud) == [
+        "setpoint=2250",
+        "setpoint=2250",
+        "setpoint=0",
+        "setpoint=2250",
+        "setpoint=2250",
+    ]
+
+
+async def test_thermostat_single_write_when_on(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    await setup(
+        hass,
+        mock_cloud,
+        config_entry,
+        poll={**POLL, "thermostat": "1", "setpoint": "2100"},
+    )
+    await hass.services.async_call(
+        "climate",
+        "set_temperature",
+        {ATTR_ENTITY_ID: "climate.living_room_thermostat", "temperature": 23},
+        blocking=True,
+    )
+    assert sent_commands(mock_cloud) == ["setpoint=2300"]
+
+
+async def test_zero_room_temperature_is_unknown(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    await setup(hass, mock_cloud, config_entry, poll={**POLL, "temperature": "0"})
+    assert hass.states.get("sensor.living_room_room_temperature").state == "unknown"
+    climate = hass.states.get("climate.living_room_thermostat")
+    assert climate.attributes["current_temperature"] is None
 
 
 async def test_light_levels(hass: HomeAssistant, mock_cloud, config_entry) -> None:

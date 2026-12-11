@@ -104,7 +104,7 @@
   "services": {
     "send_command": {
       "name": "Send command (advanced)",
-      "description": "Sends a raw IntelliFire cloud command, such as power=2, to the fireplace. Use it to test whether the Inception accepts commands for settings this integration doesn't cover yet. The cloud rejects names it doesn't know.",
+      "description": "Sends a raw IntelliFire cloud command, such as power=2, to the fireplace, waits a few seconds and returns the status fields that changed. Use it to test whether the Inception accepts commands for settings this integration doesn't cover yet. The cloud rejects names it doesn't know, but accepting a name doesn't mean the fireplace acts on it: check the returned changes.",
       "fields": {
         "config_entry_id": {
           "name": "Fireplace",
@@ -124,6 +124,16 @@
   "exceptions": {
     "entry_not_loaded": {
       "message": "That SimpliFire Inception isn't set up or isn't loaded."
+    }
+  },
+  "issues": {
+    "heater_not_confirmed": {
+      "title": "{name}: the heater didn't respond",
+      "description": "The IntelliFire cloud accepted the heater command ({command}={value}), but the fireplace still reports {command}={reported}.\n\nCheck that:\n- the heater is enabled in the fireplace's SETTINGS menu (the manual says a disabled heater won't turn on);\n- the heater hasn't switched itself off after 3 hours of continuous use or after overheating;\n- the heater turns on from the remote or the IntelliFire app.\n\nIf it works from the app but not from Home Assistant, turn it on from the app, then download the diagnostics from the device page and attach them to a GitHub issue. The diagnostics list which status field changed, which shows the command the Inception really uses.\n\nThis notice clears itself the next time the fireplace reports the heater as Home Assistant set it."
+    },
+    "command_not_confirmed": {
+      "title": "{name}: a command didn't take effect",
+      "description": "The IntelliFire cloud accepted {command}={value}, but the fireplace still reports {reported}. The fireplace may be offline, or the setting may be controlled from the appliance menu only.\n\nIf this keeps happening, download the diagnostics from the device page and attach them to a GitHub issue.\n\nThis notice clears itself the next time the fireplace reports the change."
     }
   }
 }

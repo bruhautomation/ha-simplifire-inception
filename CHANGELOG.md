@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com).
 
+## 0.2.0
+
+### Added
+- The diagnostics download keeps a history of every status field the fireplace changed and every command sent (the last 100), so changing a setting with the remote or the IntelliFire app shows which field it uses.
+- A notice under Settings > Repairs when the fireplace doesn't report a command's result within about 45 seconds, with heater-specific checks (heater enabled in SETTINGS, the 3-hour and overheat cutoffs). It clears itself once the fireplace reports the change.
+- The `send_command` action now waits for the fireplace, re-reads its status and returns the fields that changed.
+- Install steps for the Marketplace in Home Assistant 2026.11 and newer.
+
+### Changed
+- Turning the thermostat on writes the target twice. On the Inception the first write only turns thermostat mode on and keeps the old target.
+
+### Fixed
+- Room temperature showed 32 °F (0 °C) when the remote had no reading. It now shows as unknown.
+
 ## 0.1.1
 
 ### Fixed

@@ -6,17 +6,17 @@ The built-in Home Assistant IntelliFire integration targets gas fireplaces. It c
 
 ## Feature coverage
 
-Checked against the SF-INC36 owner's manual (4200-900 Rev F, 2/24), the Inception brochure, and Hearth & Home's description of how the Inception uses the IntelliFire cloud API.
+Checked against the SF-INC36 owner's and service manuals, the Inception brochure, Hearth & Home's description of how the Inception uses the IntelliFire cloud API, and what Inception owners have reported.
 
 | Inception feature | In Home Assistant | Sent to the cloud as |
 |---|---|---|
 | Display on / off (remote power button) | Fireplace switch, Display mode select | `power` = 0 off |
 | Flame on / logs only (remote flame buttons) | Display mode select: Off, Logs only, Full flame | `power` = 1 full flame, 2 logs only |
-| Heater on / off | Heater switch | `pilot` = 0 / 1 |
-| Thermostat, 6°C/43°F to 37°C/99°F | Thermostat (climate) | `setpoint` in hundredths of a °C, 0 = off |
+| Heater on / off | Heater switch (see [Heater](#heater)) | `pilot` = 0 / 1 |
+| Thermostat, 6°C/43°F to 37°C/99°F | Thermostat (climate) | `setpoint` in hundredths of a °C, 0 = off; turning on writes it twice |
 | Lights: Off / Low / Medium / High | Light with three brightness levels | `light` = 0 to 3 |
 | Sleep timer, 15 to 120 minutes | Sleep timer (15-minute steps), Timer remaining sensor | `time_remaining` in seconds, 0 cancels |
-| Room temperature | Room temperature sensor | read from `temperature` |
+| Room temperature | Room temperature sensor (unknown when the remote has no reading) | read from `temperature`, whole °C |
 | Diagnostics / faults | Problem sensor with error codes | read from `errors` |
 | Background (7 choices) | **Not available yet** | no known cloud command |
 | Sound effect (5 + off) and volume (low / medium / high) | **Not available yet** | no known cloud command |
@@ -30,17 +30,32 @@ The light and thermostat only appear if the fireplace reports having them. A "Po
 The owner's manual says some features "can only be accessed through the appliance menu", and Hearth & Home's description of the cloud API only covers power, heater, lights, thermostat and timer. Nobody has published cloud commands for backgrounds, sound, volume or screen brightness. To help find them:
 
 - **Unrecognized status fields** are logged once and listed in the diagnostics download. If your Inception reports something like a background or volume field, please share the diagnostics file.
-- **Advanced: `simplifire_inception.send_command`** sends any `name=value` command to the fireplace, so you can test whether a guessed command (for example `background=3`) is accepted. The cloud rejects names it doesn't know. Command names are limited to lowercase letters, numbers and underscores, and values to 0 to 10800.
+- **Change history:** the diagnostics download lists every status field the fireplace changed, and every command Home Assistant sent, since Home Assistant started (the last 100). Change a setting with the remote or the IntelliFire app, then download diagnostics: the history shows which field it changed.
+- **Advanced: `simplifire_inception.send_command`** sends any `name=value` command to the fireplace, so you can test whether a guessed command (for example `background=3`) works. It waits about 8 seconds, re-reads the status and returns the fields that changed (run it from **Developer tools > Actions** to see the result). The cloud rejects names it doesn't know, but it also accepts names the Inception ignores, so an empty `changed` list means the fireplace did nothing. Command names are limited to lowercase letters, numbers and underscores, and values to 0 to 10800.
 
 ### Behavior worth knowing (from the manual)
 
 - **Heater after a power cut:** the fireplace returns to its previous state after a power cut, but the heater resets to off.
 - **Heater disabled in the menu:** if the heater is disabled in the fireplace's SETTINGS menu, the Heater switch won't turn it on.
-- **Temperature sensor:** room temperature comes from a sensor inside the remote and updates about every 5 minutes. The thermostat only heats when the target is above that reading.
+- **Heater cutoffs:** the heater turns itself off after 3 hours of continuous use, and after overheating. Turn the heater or thermostat on again to resume.
+- **Temperature sensor:** room temperature comes from a sensor inside the remote and updates about every 5 minutes. The thermostat only heats when the target is above that reading. With no reading (remote unpaired, flat batteries, or only the app in use) the fireplace reports 0, which shows as unknown.
+- **Thermostat on:** writing a target while the thermostat is off only turns the thermostat on and keeps the old target, so the integration writes it a second time to set it. Writing 0 turns the thermostat off.
+
+### Heater
+
+The heater is sent as `pilot`, because Hearth & Home said the Inception reuses that field for its heater. That hasn't been confirmed on a real fireplace yet (the same description had the display modes backwards), and at least one owner's heater doesn't respond to it.
+
+If the fireplace doesn't report a change within about 45 seconds of a command, a notice appears under **Settings > Repairs**, and the switch goes back to what the fireplace reports. To help find the right command:
+
+1. Check the heater is enabled in the fireplace's SETTINGS menu and turns on from the remote or the IntelliFire app.
+2. With the flame on, turn the heater on with the remote or the app. Wait 30 seconds.
+3. Download diagnostics from the device page and attach them to a [GitHub issue](https://github.com/bruhautomation/ha-simplifire-inception/issues). The `history` section shows which field the heater changed.
 
 ## Install
 
-**With HACS (recommended):**
+**Home Assistant 2026.11 and newer:** HACS is built in as the Marketplace. Go to **Settings > Marketplace**, choose **Add from link**, and enter `https://github.com/bruhautomation/ha-simplifire-inception` (adding a custom repository needs a connected GitHub account). Install **SimpliFire Inception** and restart Home Assistant.
+
+**Older versions, with HACS:**
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bruhautomation&repository=ha-simplifire-inception&category=integration)
 
@@ -67,8 +82,8 @@ The Inception's screen modes are power values **0 = Off, 1 = Full flame, 2 = Log
 ## Notes
 
 - **Cloud only:** this uses the unofficial IntelliFire cloud API (`iftapi.net`), so it needs internet access and may break if Hearth & Home change it.
-- **Polling:** status is checked every 15 seconds. Changes made in Home Assistant show straight away.
-- **Diagnostics:** the diagnostics download includes the raw status from the cloud, with the account details and serial number removed. Please attach it to bug reports.
+- **Polling:** status is checked every 15 seconds. Changes made in Home Assistant show straight away, and the next few polls check that the fireplace really made them.
+- **Diagnostics:** the diagnostics download includes the raw status from the cloud and the recent change history, with the account details, serial number and IP address removed. Please attach it to bug reports.
 
 ## Releasing
 

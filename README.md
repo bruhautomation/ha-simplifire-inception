@@ -72,8 +72,10 @@ The Inception's screen modes are power values **0 = Off, 1 = Full flame, 2 = Log
 
 ## Releasing
 
-1. Update `version` in `custom_components/simplifire_inception/manifest.json`.
-2. Commit, then publish a GitHub release whose tag matches the version (for example `v1.0.0`). A check fails the release if they differ.
+Releases are automatic:
+
+1. In a pull request, bump `version` in `custom_components/simplifire_inception/manifest.json` and add a matching `## x.y.z` section to `CHANGELOG.md`. A check fails the pull request if the section is missing.
+2. Merge it. The **Release** workflow tags `vx.y.z` on `main` and publishes a GitHub release with that changelog section as the notes.
 
 ## Development
 

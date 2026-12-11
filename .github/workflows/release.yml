@@ -1,22 +1,61 @@
-name: Release check
+name: Release
+
+# Publishes a GitHub release automatically. To ship a version, bump "version"
+# in custom_components/simplifire_inception/manifest.json and add a matching
+# "## x.y.z" section to CHANGELOG.md in the same pull request. When that
+# reaches main, this creates the tag vX.Y.Z and a release with that section as
+# its notes. HACS installs from releases.
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - custom_components/simplifire_inception/manifest.json
+      - CHANGELOG.md
+      - .github/workflows/release.yml
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  version:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Check the tag matches manifest.json
+
+      - name: Read the version and release notes
+        id: info
         run: |
           version=$(jq -r .version custom_components/simplifire_inception/manifest.json)
-          tag="${GITHUB_REF_NAME#v}"
-          if [ "$version" != "$tag" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match manifest version $version"
+          tag="v${version}"
+          # Notes are the CHANGELOG section for this version.
+          awk -v v="$version" '
+            $0 == "## " v { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no '## ${version}' section (or it is empty)"
             exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release if this version has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.info.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            exit 0
+          fi
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes-file notes.md

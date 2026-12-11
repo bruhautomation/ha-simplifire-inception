@@ -103,3 +103,12 @@ def config_entry() -> MockConfigEntry:
             CONF_SERIAL: SERIAL,
         },
     )
+
+
+@pytest.fixture(autouse=True)
+def no_command_delays(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Skip the real-world pauses between and after commands."""
+    from custom_components.simplifire_inception import const, coordinator
+
+    monkeypatch.setattr(const, "THERMOSTAT_SECOND_WRITE_DELAY", 0)
+    monkeypatch.setattr(coordinator, "SEND_COMMAND_SETTLE_SECONDS", 0)

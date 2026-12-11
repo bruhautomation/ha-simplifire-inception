@@ -48,3 +48,19 @@ ATTR_VALUE: Final = "value"
 
 # Error code 6 only says the fan starts after a short delay; it is not a fault.
 INFORMATIONAL_ERROR_CODES: Final = {6}
+
+# The cloud takes a few seconds to pass a command on and report the result.
+# Turning the thermostat on is two writes (see climate.py); this is the pause
+# between them, and how long send_command waits before reading the result.
+THERMOSTAT_SECOND_WRITE_DELAY: Final = 2.0
+SEND_COMMAND_SETTLE_SECONDS: Final = 8.0
+
+# After a command, how many regular polls may pass without the fireplace
+# reporting the new value before a repair issue says it didn't take effect.
+CONFIRM_POLLS: Final = 3
+
+# How many field changes and commands the diagnostics download keeps.
+HISTORY_SIZE: Final = 100
+
+# Poll fields left out of diagnostics and send_command results.
+REDACT_FIELDS: Final = {"serial", "ipv4_address"}

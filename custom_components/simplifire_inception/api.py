@@ -154,10 +154,14 @@ class InceptionState:
 
     @property
     def temperature_c(self) -> float | None:
-        """Room temperature in Celsius."""
-        if "temperature" not in self.raw:
-            return None
-        return float(_as_int(self.raw.get("temperature")))
+        """Room temperature in Celsius, or None when there is no reading.
+
+        The reading comes from a sensor inside the remote. A missing or zero
+        value means the fireplace has no reading (for example the remote is
+        unpaired or its batteries are flat), not a room at 0 °C.
+        """
+        value = _as_int(self.raw.get("temperature"))
+        return float(value) if value else None
 
     @property
     def thermostat_on(self) -> bool:

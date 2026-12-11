@@ -17,3 +17,15 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements_test.txt
       - run: pytest -q
+
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The manifest version has a CHANGELOG section
+        run: |
+          version=$(jq -r .version custom_components/simplifire_inception/manifest.json)
+          grep -qx "## ${version}" CHANGELOG.md || {
+            echo "::error::CHANGELOG.md has no '## ${version}' section"
+            exit 1
+          }

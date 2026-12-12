@@ -23,7 +23,10 @@ REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=20)
 
 # Command names accepted by the cloud "apppost" endpoint.
 CMD_POWER = "power"
-CMD_HEATER = "pilot"  # On the Inception the pilot field switches the heater.
+CMD_HEATER = "height"  # On the Inception the height field switches the heater.
+# Seen on a real Inception: the remote's heat button sets height 0/1, and the
+# thermostat sets height 1 while it heats. "pilot" is accepted and echoed by
+# the cloud but the fireplace ignores it.
 CMD_LIGHT = "light"
 CMD_SETPOINT = "setpoint"  # Hundredths of a degree Celsius; 0 turns it off.
 CMD_TIME_REMAINING = "time_remaining"  # Seconds; 0 cancels the timer.
@@ -39,7 +42,7 @@ COMMAND_RANGES: dict[str, tuple[int, int]] = {
 # Where each command shows up in the poll response.
 COMMAND_TO_POLL_KEY: dict[str, str] = {
     CMD_POWER: "power",
-    CMD_HEATER: "pilot",
+    CMD_HEATER: "height",
     CMD_LIGHT: "light",
     CMD_SETPOINT: "setpoint",
     CMD_TIME_REMAINING: "timeremaining",
@@ -77,6 +80,7 @@ KNOWN_POLL_KEYS: frozenset[str] = frozenset(
         "serial",
         "setpoint",
         "temperature",
+        "timestamp",
         "thermostat",
         "timer",
         "timeremaining",
@@ -134,8 +138,8 @@ class InceptionState:
 
     @property
     def heater_on(self) -> bool:
-        """Whether the heater is on."""
-        return _as_int(self.raw.get("pilot")) == 1
+        """Whether the heater is running, by its switch or the thermostat."""
+        return _as_int(self.raw.get("height")) >= 1
 
     @property
     def light_level(self) -> int:
@@ -156,9 +160,9 @@ class InceptionState:
     def temperature_c(self) -> float | None:
         """Room temperature in Celsius, or None when there is no reading.
 
-        The reading comes from a sensor inside the remote. A missing or zero
-        value means the fireplace has no reading (for example the remote is
-        unpaired or its batteries are flat), not a room at 0 °C.
+        The reading comes from a sensor inside the remote. The Inception only
+        reports it while the thermostat is on and sends 0 otherwise, so 0
+        means "no reading", not a room at 0 °C.
         """
         value = _as_int(self.raw.get("temperature"))
         return float(value) if value else None

@@ -64,3 +64,6 @@ HISTORY_SIZE: Final = 100
 
 # Poll fields left out of diagnostics and send_command results.
 REDACT_FIELDS: Final = {"serial", "ipv4_address"}
+
+# Poll fields that change on every poll and say nothing about the fireplace.
+HISTORY_IGNORED_FIELDS: Final = {"timestamp"}

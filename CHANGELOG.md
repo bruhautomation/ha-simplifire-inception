@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com).
 
+## 0.3.0
+
+### Added
+- The thermostat shows Heating or Idle, from whether the heater is running.
+
+### Changed
+- Turning the thermostat off also turns the heater off, as the remote does.
+- The change history in diagnostics leaves out `timestamp`, which changes on every poll.
+
+### Fixed
+- The Heater switch now works. It sent `pilot`, which the Inception ignores; the remote's heat button uses `height`, found from an owner's change history. The switch also shows on while the thermostat is heating.
+
 ## 0.2.0
 
 ### Added

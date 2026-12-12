@@ -61,10 +61,12 @@ async def test_heater_that_never_reports_raises_issue(
 
     registry = ir.async_get(hass)
     for _ in range(3):
-        assert registry.async_get_issue(DOMAIN, issue_id(config_entry, "pilot")) is None
+        assert (
+            registry.async_get_issue(DOMAIN, issue_id(config_entry, "height")) is None
+        )
         await coordinator.async_refresh()
 
-    issue = registry.async_get_issue(DOMAIN, issue_id(config_entry, "pilot"))
+    issue = registry.async_get_issue(DOMAIN, issue_id(config_entry, "height"))
     assert issue is not None
     assert issue.translation_key == "heater_not_confirmed"
     # The switch shows what the fireplace reports, not what was asked.
@@ -72,9 +74,9 @@ async def test_heater_that_never_reports_raises_issue(
 
     # Once the fireplace reports the heater on, the issue clears.
     await turn_heater_on(hass)
-    status["pilot"] = "1"
+    status["height"] = "1"
     await coordinator.async_refresh()
-    assert registry.async_get_issue(DOMAIN, issue_id(config_entry, "pilot")) is None
+    assert registry.async_get_issue(DOMAIN, issue_id(config_entry, "height")) is None
 
 
 async def test_confirmed_command_raises_no_issue(
@@ -83,11 +85,11 @@ async def test_confirmed_command_raises_no_issue(
     status = await setup_live(hass, mock_cloud, config_entry)
     coordinator = config_entry.runtime_data
     await turn_heater_on(hass)
-    status["pilot"] = "1"
+    status["height"] = "1"
     for _ in range(4):
         await coordinator.async_refresh()
     assert (
-        ir.async_get(hass).async_get_issue(DOMAIN, issue_id(config_entry, "pilot"))
+        ir.async_get(hass).async_get_issue(DOMAIN, issue_id(config_entry, "height"))
         is None
     )
 
@@ -122,16 +124,17 @@ async def test_history_shows_changes_made_elsewhere(
     coordinator = config_entry.runtime_data
     # Someone turns the heater on with the remote; the serial changes too,
     # which must not appear in the download.
-    status.update(pilot="1", serial="SECRET")
+    status.update(height="1", serial="SECRET", timestamp=1797094931)
     await coordinator.async_refresh()
     await turn_heater_on(hass)
 
     diag = await async_get_config_entry_diagnostics(hass, config_entry)
     events = diag["history"]
     assert events[0]["event"] == "changed"
-    assert events[0]["changes"] == {"pilot": ["0", "1"]}
+    # timestamp changes on every poll and is left out.
+    assert events[0]["changes"] == {"height": ["0", "1"]}
     assert events[1]["event"] == "sent"
-    assert events[1]["command"] == "pilot"
+    assert events[1]["command"] == "height"
     assert "SECRET" not in str(diag)
 
 

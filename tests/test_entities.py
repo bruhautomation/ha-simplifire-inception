@@ -81,7 +81,9 @@ async def test_fireplace_switch(hass: HomeAssistant, mock_cloud, config_entry) -
     assert sent_commands(mock_cloud) == ["power=1", "power=0"]
 
 
-async def test_heater_uses_pilot(hass: HomeAssistant, mock_cloud, config_entry) -> None:
+async def test_heater_uses_height(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
     await setup(hass, mock_cloud, config_entry)
     await hass.services.async_call(
         "switch",
@@ -89,8 +91,45 @@ async def test_heater_uses_pilot(hass: HomeAssistant, mock_cloud, config_entry) 
         {ATTR_ENTITY_ID: "switch.living_room_heater"},
         blocking=True,
     )
-    assert sent_commands(mock_cloud) == ["pilot=1"]
+    assert sent_commands(mock_cloud) == ["height=1"]
     assert hass.states.get("switch.living_room_heater").state == STATE_ON
+
+
+async def test_thermostat_heating_and_off(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    """While the thermostat heats, height is 1; turning it off stops the heat."""
+    await setup(
+        hass,
+        mock_cloud,
+        config_entry,
+        poll={**POLL, "thermostat": "1", "setpoint": "2944", "height": "1"},
+    )
+    state = hass.states.get("climate.living_room_thermostat")
+    assert state.attributes["hvac_action"] == "heating"
+    assert hass.states.get("switch.living_room_heater").state == STATE_ON
+
+    await hass.services.async_call(
+        "climate",
+        "set_hvac_mode",
+        {ATTR_ENTITY_ID: "climate.living_room_thermostat", "hvac_mode": "off"},
+        blocking=True,
+    )
+    assert sent_commands(mock_cloud) == ["setpoint=0", "height=0"]
+    state = hass.states.get("climate.living_room_thermostat")
+    assert state.state == "off"
+    assert state.attributes["hvac_action"] == "off"
+
+
+async def test_thermostat_idle(hass: HomeAssistant, mock_cloud, config_entry) -> None:
+    await setup(
+        hass,
+        mock_cloud,
+        config_entry,
+        poll={**POLL, "thermostat": "1", "setpoint": "2100", "height": "0"},
+    )
+    state = hass.states.get("climate.living_room_thermostat")
+    assert state.attributes["hvac_action"] == "idle"
 
 
 async def test_thermostat(hass: HomeAssistant, mock_cloud, config_entry) -> None:

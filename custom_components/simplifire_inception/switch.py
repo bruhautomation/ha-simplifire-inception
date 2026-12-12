@@ -59,7 +59,11 @@ class InceptionFireplaceSwitch(InceptionEntity, SwitchEntity):
 
 
 class InceptionHeaterSwitch(InceptionEntity, SwitchEntity):
-    """The heater (sent to the cloud as the "pilot" field)."""
+    """The heater on its own, like the remote's heat button.
+
+    Sent to the cloud as the "height" field. It also shows on while the
+    thermostat is heating.
+    """
 
     def __init__(self, coordinator: InceptionCoordinator) -> None:
         """Set up the switch."""

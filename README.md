@@ -12,11 +12,11 @@ Checked against the SF-INC36 owner's and service manuals, the Inception brochure
 |---|---|---|
 | Display on / off (remote power button) | Fireplace switch, Display mode select | `power` = 0 off |
 | Flame on / logs only (remote flame buttons) | Display mode select: Off, Logs only, Full flame | `power` = 1 full flame, 2 logs only |
-| Heater on / off | Heater switch (see [Heater](#heater)) | `pilot` = 0 / 1 |
-| Thermostat, 6°C/43°F to 37°C/99°F | Thermostat (climate) | `setpoint` in hundredths of a °C, 0 = off; turning on writes it twice |
+| Heater on / off (remote heat button) | Heater switch, also on while the thermostat heats | `height` = 0 / 1 |
+| Thermostat, 6°C/43°F to 37°C/99°F | Thermostat (climate), shows Heating or Idle | `setpoint` in hundredths of a °C, 0 = off; turning on writes it twice; off also sends `height` = 0 |
 | Lights: Off / Low / Medium / High | Light with three brightness levels | `light` = 0 to 3 |
 | Sleep timer, 15 to 120 minutes | Sleep timer (15-minute steps), Timer remaining sensor | `time_remaining` in seconds, 0 cancels |
-| Room temperature | Room temperature sensor (unknown when the remote has no reading) | read from `temperature`, whole °C |
+| Room temperature | Room temperature sensor (only while the thermostat is on) | read from `temperature`, whole °C |
 | Diagnostics / faults | Problem sensor with error codes | read from `errors` |
 | Background (7 choices) | **Not available yet** | no known cloud command |
 | Sound effect (5 + off) and volume (low / medium / high) | **Not available yet** | no known cloud command |
@@ -38,18 +38,19 @@ The owner's manual says some features "can only be accessed through the applianc
 - **Heater after a power cut:** the fireplace returns to its previous state after a power cut, but the heater resets to off.
 - **Heater disabled in the menu:** if the heater is disabled in the fireplace's SETTINGS menu, the Heater switch won't turn it on.
 - **Heater cutoffs:** the heater turns itself off after 3 hours of continuous use, and after overheating. Turn the heater or thermostat on again to resume.
-- **Temperature sensor:** room temperature comes from a sensor inside the remote and updates about every 5 minutes. The thermostat only heats when the target is above that reading. With no reading (remote unpaired, flat batteries, or only the app in use) the fireplace reports 0, which shows as unknown.
+- **Temperature sensor:** room temperature comes from a sensor inside the remote and updates about every 5 minutes. The thermostat only heats when the target is above that reading. The Inception only reports it while the thermostat is on; the rest of the time it sends 0, which shows as unknown.
 - **Thermostat on:** writing a target while the thermostat is off only turns the thermostat on and keeps the old target, so the integration writes it a second time to set it. Writing 0 turns the thermostat off.
 
 ### Heater
 
-The heater is sent as `pilot`, because Hearth & Home said the Inception reuses that field for its heater. That hasn't been confirmed on a real fireplace yet (the same description had the display modes backwards), and at least one owner's heater doesn't respond to it.
+The Inception has two ways to heat, and both show in Home Assistant:
 
-If the fireplace doesn't report a change within about 45 seconds of a command, a notice appears under **Settings > Repairs**, and the switch goes back to what the fireplace reports. To help find the right command:
+- **Heater switch:** the remote's heat button. The heater runs at full power until it's turned off (or its 3-hour cutoff). Sent to the cloud as `height` = 1 / 0.
+- **Thermostat:** heats until the room reaches the target, then waits. The thermostat shows **Heating** while the heater runs and **Idle** while it waits, and the Heater switch shows on while it heats. Turning the thermostat off also turns the heater off, as the remote does.
 
-1. Check the heater is enabled in the fireplace's SETTINGS menu and turns on from the remote or the IntelliFire app.
-2. With the flame on, turn the heater on with the remote or the app. Wait 30 seconds.
-3. Download diagnostics from the device page and attach them to a [GitHub issue](https://github.com/bruhautomation/ha-simplifire-inception/issues). The `history` section shows which field the heater changed.
+Hearth & Home's public description said the heater was `pilot` and that `height` was unused. An owner's change history showed the opposite: the remote's heat button and the thermostat both change `height`, and the fireplace ignores `pilot`.
+
+If the fireplace doesn't report a change within about 45 seconds of a command, a notice appears under **Settings > Repairs**, and the switch goes back to what the fireplace reports. If that happens, check the heater is enabled in the fireplace's SETTINGS menu, then download diagnostics from the device page and attach them to a [GitHub issue](https://github.com/bruhautomation/ha-simplifire-inception/issues).
 
 ## Install
 

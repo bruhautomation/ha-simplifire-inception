@@ -38,6 +38,7 @@ from .const import (
     DISPLAY_LOGS,
     DISPLAY_OFF,
     DOMAIN,
+    HISTORY_IGNORED_FIELDS,
     HISTORY_SIZE,
     REDACT_FIELDS,
     SCAN_INTERVAL,
@@ -153,7 +154,11 @@ class InceptionCoordinator(DataUpdateCoordinator[InceptionState]):
                 ", ".join(sorted(new)),
             )
         if self._last_poll is not None and (
-            changes := diff_fields(self._last_poll, state.raw)
+            changes := {
+                key: change
+                for key, change in diff_fields(self._last_poll, state.raw).items()
+                if key not in HISTORY_IGNORED_FIELDS
+            }
         ):
             _LOGGER.debug("Fireplace reported changes: %s", changes)
             self._record("changed", changes=changes)

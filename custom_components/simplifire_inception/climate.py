@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.components.climate import (
     ClimateEntity,
     ClimateEntityFeature,
+    HVACAction,
     HVACMode,
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
@@ -15,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import const
-from .api import CMD_SETPOINT
+from .api import CMD_HEATER, CMD_SETPOINT
 from .const import DEFAULT_SETPOINT_C, MAX_SETPOINT_C, MIN_SETPOINT_C
 from .coordinator import InceptionConfigEntry, InceptionCoordinator
 from .entity import InceptionEntity
@@ -58,6 +59,15 @@ class InceptionThermostat(InceptionEntity, ClimateEntity):
         return HVACMode.HEAT if self.coordinator.data.thermostat_on else HVACMode.OFF
 
     @property
+    def hvac_action(self) -> HVACAction:
+        """Heating while the heater runs, idle while it waits."""
+        if not self.coordinator.data.thermostat_on:
+            return HVACAction.OFF
+        return (
+            HVACAction.HEATING if self.coordinator.data.heater_on else HVACAction.IDLE
+        )
+
+    @property
     def current_temperature(self) -> float | None:
         """Return the room temperature."""
         return self.coordinator.data.temperature_c
@@ -97,7 +107,12 @@ class InceptionThermostat(InceptionEntity, ClimateEntity):
         if hvac_mode == HVACMode.HEAT:
             await self._async_set_setpoint(self._last_setpoint)
         else:
+            heating = self.coordinator.data.heater_on
             await self.coordinator.async_send(CMD_SETPOINT, 0)
+            # The remote's thermostat off also stops the heater; do the same
+            # so the heat really stops.
+            if heating:
+                await self.coordinator.async_send(CMD_HEATER, 0)
 
     async def async_turn_on(self) -> None:
         """Turn the thermostat on."""

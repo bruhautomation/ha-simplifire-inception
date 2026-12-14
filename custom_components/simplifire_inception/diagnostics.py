@@ -31,4 +31,9 @@ async def async_get_config_entry_diagnostics(
         # Home Assistant started, newest last. Turning something on with the
         # remote or the IntelliFire app shows here as the field it changes.
         "history": async_redact_data(list(coordinator.history), TO_REDACT),
+        # Whether changes arrive at once (long poll) or only by polling.
+        "instant_updates": {
+            "status": coordinator.push_status,
+            "updates_received": coordinator.push_updates,
+        },
     }

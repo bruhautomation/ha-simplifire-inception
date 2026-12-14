@@ -35,7 +35,7 @@ COMMAND_RANGES: dict[str, tuple[int, int]] = {
     CMD_POWER: (0, 2),
     CMD_HEATER: (0, 1),
     CMD_LIGHT: (0, 3),
-    CMD_SETPOINT: (0, 3700),
+    CMD_SETPOINT: (0, 3725),
     CMD_TIME_REMAINING: (0, 10800),
 }
 
@@ -260,14 +260,24 @@ class SimpliFireCloudClient:
                 await self.async_login()
 
     async def _request(
-        self, method: str, path: str, *, data: bytes | None = None
+        self,
+        method: str,
+        path: str,
+        *,
+        data: bytes | None = None,
+        headers: dict[str, str] | None = None,
+        timeout: aiohttp.ClientTimeout = REQUEST_TIMEOUT,
     ) -> aiohttp.ClientResponse:
         """Make an authenticated request, logging in again once on a 403."""
         await self._ensure_login()
         for attempt in range(2):
             try:
                 resp = await self._session.request(
-                    method, f"{BASE_URL}/{path}", data=data, timeout=REQUEST_TIMEOUT
+                    method,
+                    f"{BASE_URL}/{path}",
+                    data=data,
+                    headers=headers,
+                    timeout=timeout,
                 )
                 await resp.read()
             except (aiohttp.ClientError, TimeoutError) as err:
@@ -325,6 +335,37 @@ class SimpliFireCloudClient:
         if not isinstance(raw, dict):
             raise SimpliFireConnectionError("Unexpected poll response")
         return InceptionState(raw)
+
+    async def async_long_poll(
+        self, serial: str, etag: str | None, timeout_seconds: float
+    ) -> tuple[InceptionState | None, str | None]:
+        """Wait for the fireplace's status to change.
+
+        The cloud holds the request open and answers 200 with the new status
+        as soon as something changes, or 408 after about 57 seconds if nothing
+        did. The Etag of each answer is sent back with the next request so the
+        cloud knows which changes have been seen. Returns the new status (None
+        for "no change") and the Etag to use next.
+        """
+        resp = await self._request(
+            "GET",
+            f"{serial}/applongpoll",
+            headers={"If-None-Match": etag} if etag else None,
+            timeout=aiohttp.ClientTimeout(total=timeout_seconds),
+        )
+        if resp.status == 408:
+            return None, etag
+        if resp.status != 200:
+            raise SimpliFireConnectionError(f"Long poll returned {resp.status}")
+        try:
+            raw = await resp.json(content_type=None)
+        except ValueError as err:
+            raise SimpliFireConnectionError("Bad JSON from long poll") from err
+        # Only trust an answer shaped like a status: anything else would
+        # show the fireplace as off with every value at zero.
+        if not isinstance(raw, dict) or "power" not in raw:
+            raise SimpliFireConnectionError("Unexpected long poll response")
+        return InceptionState(raw), resp.headers.get("Etag") or etag
 
     async def async_send_command(self, serial: str, command: str, value: int) -> None:
         """Send one command, for example ``power=2``."""

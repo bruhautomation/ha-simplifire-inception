@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com).
 
+## 0.4.0
+
+### Added
+- Instant updates: changes made with the remote or the IntelliFire app show within a second or two, using the cloud's long poll. The 15-second polling carries on underneath, and the long poll retries or pauses by itself if the cloud misbehaves. It can be turned off under Configure, and diagnostics show its status.
+- Icons for the fireplace, heater, display mode and timer entities.
+
+### Changed
+- Turning the Heater switch off also turns the thermostat off, so the heat stays off.
+- The thermostat goes up to 99 °F (37.2 °C), the top of the remote's range; it stopped at 98.6 °F.
+- A command now has 45 seconds to show in the fireplace's status before a Repairs notice, however often the status is read.
+
+### Fixed
+- `send_command` listed `timestamp` as a change every time, even when the fireplace did nothing.
+- A false Repairs notice when the fireplace rounds a thermostat target (the remote works in whole °F).
+- A false Repairs notice for the heater while the thermostat is deciding when it runs.
+- Repairs notices stayed behind after the integration was reloaded or removed.
+
 ## 0.3.0
 
 ### Added

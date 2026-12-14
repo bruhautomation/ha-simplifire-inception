@@ -53,18 +53,19 @@ async def turn_heater_on(hass: HomeAssistant) -> None:
 
 
 async def test_heater_that_never_reports_raises_issue(
-    hass: HomeAssistant, mock_cloud, config_entry
+    hass: HomeAssistant, mock_cloud, config_entry, freezer
 ) -> None:
     status = await setup_live(hass, mock_cloud, config_entry)
     coordinator = config_entry.runtime_data
     await turn_heater_on(hass)
 
     registry = ir.async_get(hass)
-    for _ in range(3):
-        assert (
-            registry.async_get_issue(DOMAIN, issue_id(config_entry, "height")) is None
-        )
+    # The cloud gets 45 seconds to report the change, however often it's asked.
+    for _ in range(5):
         await coordinator.async_refresh()
+    assert registry.async_get_issue(DOMAIN, issue_id(config_entry, "height")) is None
+    freezer.tick(46)
+    await coordinator.async_refresh()
 
     issue = registry.async_get_issue(DOMAIN, issue_id(config_entry, "height"))
     assert issue is not None
@@ -142,7 +143,7 @@ async def test_send_command_returns_changes(
     hass: HomeAssistant, mock_cloud, config_entry
 ) -> None:
     status = await setup_live(hass, mock_cloud, config_entry)
-    status["_on_post"] = {"pilot": "1"}
+    status["_on_post"] = {"pilot": "1", "timestamp": 1797094931}
     result = await hass.services.async_call(
         DOMAIN,
         "send_command",
@@ -150,4 +151,57 @@ async def test_send_command_returns_changes(
         blocking=True,
         return_response=True,
     )
+    # timestamp changes on every poll and is not a result of the command.
     assert result == {"command": "pilot=1", "changed": {"pilot": ["0", "1"]}}
+
+
+async def test_rounded_thermostat_target_counts_as_set(
+    hass: HomeAssistant, mock_cloud, config_entry, freezer
+) -> None:
+    """The remote works in whole °F, so the fireplace may round a target."""
+    status = await setup_live(hass, mock_cloud, config_entry)
+    coordinator = config_entry.runtime_data
+    await hass.services.async_call(
+        "climate",
+        "set_temperature",
+        {ATTR_ENTITY_ID: "climate.living_room_thermostat", "temperature": 22.5},
+        blocking=True,
+    )
+    status.update(thermostat="1", setpoint="2222")  # 72 °F
+    freezer.tick(46)
+    await coordinator.async_refresh()
+    assert (
+        ir.async_get(hass).async_get_issue(DOMAIN, issue_id(config_entry, "setpoint"))
+        is None
+    )
+
+
+async def test_heater_under_thermostat_control_raises_no_issue(
+    hass: HomeAssistant, mock_cloud, config_entry, freezer
+) -> None:
+    """With the thermostat on and the room warm, the heater stays off."""
+    status = await setup_live(hass, mock_cloud, config_entry)
+    status.update(thermostat="1", setpoint="2100")
+    coordinator = config_entry.runtime_data
+    await coordinator.async_refresh()
+    await turn_heater_on(hass)
+    freezer.tick(46)
+    await coordinator.async_refresh()
+    assert (
+        ir.async_get(hass).async_get_issue(DOMAIN, issue_id(config_entry, "height"))
+        is None
+    )
+
+
+async def test_unload_clears_issues(
+    hass: HomeAssistant, mock_cloud, config_entry, freezer
+) -> None:
+    await setup_live(hass, mock_cloud, config_entry)
+    coordinator = config_entry.runtime_data
+    await turn_heater_on(hass)
+    freezer.tick(46)
+    await coordinator.async_refresh()
+    registry = ir.async_get(hass)
+    assert registry.async_get_issue(DOMAIN, issue_id(config_entry, "height"))
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    assert registry.async_get_issue(DOMAIN, issue_id(config_entry, "height")) is None

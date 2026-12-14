@@ -11,6 +11,7 @@ from custom_components.simplifire_inception.const import (
     CONF_POWER_FULL,
     CONF_POWER_LOGS,
     CONF_POWER_OFF,
+    CONF_PUSH,
     CONF_SERIAL,
     DOMAIN,
 )
@@ -122,12 +123,15 @@ async def test_options_mapping(hass: HomeAssistant, mock_cloud, config_entry) ->
 
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_POWER_OFF: 0, CONF_POWER_LOGS: 0, CONF_POWER_FULL: 1}
+        result["flow_id"],
+        {CONF_POWER_OFF: 0, CONF_POWER_LOGS: 0, CONF_POWER_FULL: 1, CONF_PUSH: False},
     )
     assert result["errors"] == {"base": "duplicate_values"}
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_POWER_OFF: 1, CONF_POWER_LOGS: 2, CONF_POWER_FULL: 0}
+        result["flow_id"],
+        # Instant updates is a yes/no and must not count as a duplicate of 0/1.
+        {CONF_POWER_OFF: 1, CONF_POWER_LOGS: 2, CONF_POWER_FULL: 0, CONF_PUSH: False},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()

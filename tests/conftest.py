@@ -10,7 +10,11 @@ from aioresponses import aioresponses
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.simplifire_inception.const import CONF_SERIAL, DOMAIN
+from custom_components.simplifire_inception.const import (
+    CONF_PUSH,
+    CONF_SERIAL,
+    DOMAIN,
+)
 
 SERIAL = "ABCDEF1234567890"
 BASE = "https://iftapi.net/a"
@@ -41,6 +45,7 @@ POLL = {
 
 POLL_URL = re.compile(rf"^{BASE}/{SERIAL}/+apppoll$")
 POST_URL = re.compile(rf"^{BASE}/{SERIAL}/+apppost$")
+LONG_POLL_URL = re.compile(rf"^{BASE}/{SERIAL}/+applongpoll$")
 
 
 @pytest.fixture(autouse=True)
@@ -92,8 +97,9 @@ def add_listing(mock_cloud: aioresponses, serials: list[str]) -> None:
 
 @pytest.fixture
 def config_entry() -> MockConfigEntry:
-    """A configured Inception."""
+    """A configured Inception, polling only (see test_push.py for the rest)."""
     return MockConfigEntry(
+        options={CONF_PUSH: False},
         domain=DOMAIN,
         title="Living Room",
         unique_id=SERIAL,
@@ -108,7 +114,7 @@ def config_entry() -> MockConfigEntry:
 @pytest.fixture(autouse=True)
 def no_command_delays(monkeypatch: pytest.MonkeyPatch) -> None:
     """Skip the real-world pauses between and after commands."""
-    from custom_components.simplifire_inception import const, coordinator
+    from custom_components.simplifire_inception import const
 
     monkeypatch.setattr(const, "THERMOSTAT_SECOND_WRITE_DELAY", 0)
-    monkeypatch.setattr(coordinator, "SEND_COMMAND_SETTLE_SECONDS", 0)
+    monkeypatch.setattr(const, "SEND_COMMAND_SETTLE_SECONDS", 0)

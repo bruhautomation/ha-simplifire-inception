@@ -1,0 +1,51 @@
+{
+  "entity": {
+    "switch": {
+      "fireplace": {
+        "default": "mdi:fireplace",
+        "state": {
+          "off": "mdi:fireplace-off"
+        }
+      },
+      "heater": {
+        "default": "mdi:radiator",
+        "state": {
+          "off": "mdi:radiator-off"
+        }
+      }
+    },
+    "select": {
+      "display_mode": {
+        "default": "mdi:fire",
+        "state": {
+          "off": "mdi:fireplace-off",
+          "logs_only": "mdi:campfire",
+          "full_flame": "mdi:fire"
+        }
+      }
+    },
+    "number": {
+      "sleep_timer": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "sensor": {
+      "timer_remaining": {
+        "default": "mdi:timer-sand"
+      },
+      "power_value": {
+        "default": "mdi:numeric"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "default": "mdi:thermostat"
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "service": "mdi:console-line"
+    }
+  }
+}

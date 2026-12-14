@@ -18,20 +18,20 @@ Checked against the SF-INC36 owner's and service manuals, the Inception brochure
 | Sleep timer, 15 to 120 minutes | Sleep timer (15-minute steps), Timer remaining sensor | `time_remaining` in seconds, 0 cancels |
 | Room temperature | Room temperature sensor (only while the thermostat is on) | read from `temperature`, whole °C |
 | Diagnostics / faults | Problem sensor with error codes | read from `errors` |
-| Background (7 choices) | **Not available yet** | no known cloud command |
-| Sound effect (5 + off) and volume (low / medium / high) | **Not available yet** | no known cloud command |
-| Screen brightness (low / medium / high) | **Not available yet** | no known cloud command |
+| Background (7 choices) | **Not available** | not in the cloud's status, no known command |
+| Sound effect (5 + off) and volume (low / medium / high) | **Not available** | not in the cloud's status, no known command |
+| Screen brightness (low / medium / high) | **Not available** | not in the cloud's status, no known command |
 | Heater enable / disable, °C / °F, Wi-Fi setup, reset | Not planned | appliance menu only |
 
 The light and thermostat only appear if the fireplace reports having them. A "Power value" diagnostic sensor shows the raw `power` value.
 
 ### About the missing features
 
-The owner's manual says some features "can only be accessed through the appliance menu", and Hearth & Home's description of the cloud API only covers power, heater, lights, thermostat and timer. Nobody has published cloud commands for backgrounds, sound, volume or screen brightness. To help find them:
+The owner's manual says some features "can only be accessed through the appliance menu", and Hearth & Home's description of the cloud API only covers power, heater, lights, thermostat and timer. A real Inception's full status (firmware 1.0.1) has no field for backgrounds, sound, volume or screen brightness, so the cloud most likely can't see or set them, and nobody has published commands for them. If your fireplace or a later firmware differs, these will show it:
 
 - **Unrecognized status fields** are logged once and listed in the diagnostics download. If your Inception reports something like a background or volume field, please share the diagnostics file.
 - **Change history:** the diagnostics download lists every status field the fireplace changed, and every command Home Assistant sent, since Home Assistant started (the last 100). Change a setting with the remote or the IntelliFire app, then download diagnostics: the history shows which field it changed.
-- **Advanced: `simplifire_inception.send_command`** sends any `name=value` command to the fireplace, so you can test whether a guessed command (for example `background=3`) works. It waits about 8 seconds, re-reads the status and returns the fields that changed (run it from **Developer tools > Actions** to see the result). The cloud rejects names it doesn't know, but it also accepts names the Inception ignores, so an empty `changed` list means the fireplace did nothing. Command names are limited to lowercase letters, numbers and underscores, and values to 0 to 10800.
+- **Advanced: `simplifire_inception.send_command`** sends any `name=value` command to the fireplace, so you can test whether a guessed command (for example `background=3`) works. It waits about 8 seconds, re-reads the status and returns the fields that changed (run it from **Developer tools > Actions** to see the result). The cloud rejects names it doesn't know. An empty `changed` list means nothing happened. A changed field is not proof either: the cloud stores some values the Inception then ignores (`pilot` is one), so check the fireplace itself. Command names are limited to lowercase letters, numbers and underscores, and values to 0 to 10800.
 
 ### Behavior worth knowing (from the manual)
 
@@ -45,12 +45,12 @@ The owner's manual says some features "can only be accessed through the applianc
 
 The Inception has two ways to heat, and both show in Home Assistant:
 
-- **Heater switch:** the remote's heat button. The heater runs at full power until it's turned off (or its 3-hour cutoff). Sent to the cloud as `height` = 1 / 0.
+- **Heater switch:** the remote's heat button. The heater runs at full power until it's turned off (or its 3-hour cutoff). Sent to the cloud as `height` = 1 / 0. Turning it off also turns the thermostat off, because a thermostat left on would start the heater again.
 - **Thermostat:** heats until the room reaches the target, then waits. The thermostat shows **Heating** while the heater runs and **Idle** while it waits, and the Heater switch shows on while it heats. Turning the thermostat off also turns the heater off, as the remote does.
 
 Hearth & Home's public description said the heater was `pilot` and that `height` was unused. An owner's change history showed the opposite: the remote's heat button and the thermostat both change `height`, and the fireplace ignores `pilot`.
 
-If the fireplace doesn't report a change within about 45 seconds of a command, a notice appears under **Settings > Repairs**, and the switch goes back to what the fireplace reports. If that happens, check the heater is enabled in the fireplace's SETTINGS menu, then download diagnostics from the device page and attach them to a [GitHub issue](https://github.com/bruhautomation/ha-simplifire-inception/issues).
+If the cloud reports the heater in a different state 45 seconds after a command, a notice appears under **Settings > Repairs**, and the switch goes back to what the fireplace reports. If that happens, check the heater is enabled in the fireplace's SETTINGS menu, then download diagnostics from the device page and attach them to a [GitHub issue](https://github.com/bruhautomation/ha-simplifire-inception/issues).
 
 ## Install
 
@@ -83,7 +83,8 @@ The Inception's screen modes are power values **0 = Off, 1 = Full flame, 2 = Log
 ## Notes
 
 - **Cloud only:** this uses the unofficial IntelliFire cloud API (`iftapi.net`), so it needs internet access and may break if Hearth & Home change it.
-- **Polling:** status is checked every 15 seconds. Changes made in Home Assistant show straight away, and the next few polls check that the fireplace really made them.
+- **Instant updates:** Home Assistant keeps a connection to the IntelliFire cloud open (the cloud's "long poll", which the app uses too), so a change made with the remote or the app shows within a second or two. Status is also checked every 15 seconds, so nothing is lost if that connection drops; it retries by itself. To turn it off, open the integration's **Configure** dialog. The diagnostics download shows whether it is listening.
+- **Checking commands:** changes made in Home Assistant show straight away. If the cloud reports a different value 45 seconds later, a notice appears under **Settings > Repairs**. This catches a fireplace that is offline or refuses a change; it can't catch a value the cloud stores but the fireplace ignores.
 - **Diagnostics:** the diagnostics download includes the raw status from the cloud and the recent change history, with the account details, serial number and IP address removed. Please attach it to bug reports.
 
 ## Releasing

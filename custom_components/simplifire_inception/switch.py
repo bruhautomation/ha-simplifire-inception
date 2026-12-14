@@ -8,7 +8,7 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import CMD_HEATER, CMD_POWER
+from .api import CMD_HEATER, CMD_POWER, CMD_SETPOINT
 from .const import DISPLAY_FULL, DISPLAY_OFF
 from .coordinator import InceptionConfigEntry, InceptionCoordinator
 from .entity import InceptionEntity
@@ -79,5 +79,11 @@ class InceptionHeaterSwitch(InceptionEntity, SwitchEntity):
         await self.coordinator.async_send(CMD_HEATER, 1)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn the heater off."""
+        """Turn the heater off, and the thermostat with it.
+
+        A thermostat left on would start the heater again, so "heater off"
+        means the heat stops whichever way it was started.
+        """
+        if self.coordinator.data.thermostat_on:
+            await self.coordinator.async_send(CMD_SETPOINT, 0)
         await self.coordinator.async_send(CMD_HEATER, 0)

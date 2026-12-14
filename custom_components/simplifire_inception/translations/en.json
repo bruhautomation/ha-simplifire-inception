@@ -40,12 +40,16 @@
   "options": {
     "step": {
       "init": {
-        "title": "Display mode values",
+        "title": "Options",
         "description": "The Inception picks its screen mode from a value of 0, 1 or 2. If the display mode shown in Home Assistant doesn't match the fireplace, change each mode in the IntelliFire app, read the \"Power value\" sensor, and enter the numbers here.",
         "data": {
           "power_value_off": "Value for Off",
           "power_value_logs_only": "Value for Logs only",
-          "power_value_full_flame": "Value for Full flame"
+          "power_value_full_flame": "Value for Full flame",
+          "instant_updates": "Instant updates"
+        },
+        "data_description": {
+          "instant_updates": "Shows changes made with the remote or the IntelliFire app within a second or two, by keeping a connection to the IntelliFire cloud open. Turn it off to check only every 15 seconds."
         }
       }
     },
@@ -129,11 +133,11 @@
   "issues": {
     "heater_not_confirmed": {
       "title": "{name}: the heater didn't respond",
-      "description": "The IntelliFire cloud accepted the heater command ({command}={value}), but the fireplace still reports {command}={reported}.\n\nCheck that:\n- the heater is enabled in the fireplace's SETTINGS menu (the manual says a disabled heater won't turn on);\n- the heater hasn't switched itself off after 3 hours of continuous use or after overheating;\n- the heater turns on from the remote or the IntelliFire app.\n\nIf it works from the app but not from Home Assistant, turn it on from the app, then download the diagnostics from the device page and attach them to a GitHub issue. The diagnostics list which status field changed, which shows the command the Inception really uses.\n\nThis notice clears itself the next time the fireplace reports the heater as Home Assistant set it."
+      "description": "The IntelliFire cloud accepted the heater command ({command}={value}) but then reported {command}={reported}.\n\nCheck that:\n- the heater is enabled in the fireplace's SETTINGS menu (the manual says a disabled heater won't turn on);\n- the heater hasn't switched itself off after 3 hours of continuous use or after overheating;\n- the heater turns on from the remote or the IntelliFire app.\n\nIf it works from the remote but not from Home Assistant, download the diagnostics from the device page and attach them to a GitHub issue.\n\nThis notice clears itself the next time the fireplace reports the heater as Home Assistant set it."
     },
     "command_not_confirmed": {
       "title": "{name}: a command didn't take effect",
-      "description": "The IntelliFire cloud accepted {command}={value}, but the fireplace still reports {reported}. The fireplace may be offline, or the setting may be controlled from the appliance menu only.\n\nIf this keeps happening, download the diagnostics from the device page and attach them to a GitHub issue.\n\nThis notice clears itself the next time the fireplace reports the change."
+      "description": "The IntelliFire cloud accepted {command}={value} but then reported {reported}. The fireplace may be offline, or it may have refused the change.\n\nIf this keeps happening, download the diagnostics from the device page and attach them to a GitHub issue.\n\nThis notice clears itself the next time the fireplace reports the change."
     }
   }
 }

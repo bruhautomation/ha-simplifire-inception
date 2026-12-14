@@ -22,10 +22,12 @@ from .const import (
     CONF_POWER_FULL,
     CONF_POWER_LOGS,
     CONF_POWER_OFF,
+    CONF_PUSH,
     CONF_SERIAL,
     DEFAULT_POWER_FULL,
     DEFAULT_POWER_LOGS,
     DEFAULT_POWER_OFF,
+    DEFAULT_PUSH,
     DOMAIN,
 )
 
@@ -163,15 +165,18 @@ class InceptionConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class InceptionOptionsFlow(OptionsFlow):
-    """Let the user correct the display-mode values."""
+    """Display-mode values and instant updates."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show the display-mode mapping."""
+        """Show the options."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            values = [int(v) for v in user_input.values()]
+            values = [
+                int(user_input[key])
+                for key in (CONF_POWER_OFF, CONF_POWER_LOGS, CONF_POWER_FULL)
+            ]
             if len(set(values)) != len(values):
                 errors["base"] = "duplicate_values"
             else:
@@ -193,6 +198,9 @@ class InceptionOptionsFlow(OptionsFlow):
                     CONF_POWER_FULL,
                     default=options.get(CONF_POWER_FULL, DEFAULT_POWER_FULL),
                 ): power_value,
+                vol.Required(
+                    CONF_PUSH, default=options.get(CONF_PUSH, DEFAULT_PUSH)
+                ): bool,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

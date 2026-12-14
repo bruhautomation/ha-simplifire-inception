@@ -347,7 +347,34 @@ async def test_thermostat_range_matches_manual(
     await setup(hass, mock_cloud, config_entry)
     state = hass.states.get("climate.living_room_thermostat")
     assert state.attributes["min_temp"] == 6
-    assert state.attributes["max_temp"] == 37
+    # 99 °F, the top of the remote's range, is 37.22 °C (shown to one decimal).
+    assert state.attributes["max_temp"] == 37.2
+    await hass.services.async_call(
+        "climate",
+        "set_temperature",
+        {ATTR_ENTITY_ID: "climate.living_room_thermostat", "temperature": 37.22},
+        blocking=True,
+    )
+    assert sent_commands(mock_cloud)[-1] == "setpoint=3722"
+
+
+async def test_heater_off_also_turns_thermostat_off(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    await setup(
+        hass,
+        mock_cloud,
+        config_entry,
+        poll={**POLL, "thermostat": "1", "setpoint": "2944", "height": "1"},
+    )
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {ATTR_ENTITY_ID: "switch.living_room_heater"},
+        blocking=True,
+    )
+    assert sent_commands(mock_cloud) == ["setpoint=0", "height=0"]
+    assert hass.states.get("climate.living_room_thermostat").state == "off"
 
 
 async def test_send_command_service(

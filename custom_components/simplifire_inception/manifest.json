@@ -8,8 +8,8 @@
   "dependencies": [],
   "documentation": "https://github.com/bruhautomation/ha-simplifire-inception",
   "integration_type": "device",
-  "iot_class": "cloud_polling",
+  "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/bruhautomation/ha-simplifire-inception/issues",
   "requirements": [],
-  "version": "0.4.0"
+  "version": "0.4.1"
 }

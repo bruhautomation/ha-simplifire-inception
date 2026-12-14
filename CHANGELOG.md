@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com).
 
+## 0.4.1
+
+### Changed
+- The integration is now marked as cloud push, since instant updates are on by default.
+
+### Removed
+- A stray test-dependency archive that had been committed to the repository. The integration itself is unchanged.
+
 ## 0.4.0
 
 ### Added

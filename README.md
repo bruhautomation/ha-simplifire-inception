@@ -53,17 +53,21 @@ If the cloud reports the heater in a different state 45 seconds after a command,
 
 ## Install
 
-**Home Assistant 2026.11 and newer:** HACS is built in as the Marketplace. Go to **Settings > Marketplace**, choose **Add from link**, and enter `https://github.com/bruhautomation/ha-simplifire-inception` (adding a custom repository needs a connected GitHub account). Install **SimpliFire Inception** and restart Home Assistant.
+**Home Assistant 2026.11 and newer:** SimpliFire Inception is in the Marketplace, which is built in. You don't need a GitHub account.
 
-**Older versions, with HACS:**
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bruhautomation&repository=ha-simplifire-inception&category=integration)
+
+Or go to **Settings > Marketplace** and search for **SimpliFire Inception**. Open it and select **Install**. The setup page opens when it's done; if Home Assistant asks for a restart first, restart it.
+
+**Older versions, with HACS:** SimpliFire Inception is in the default HACS list, so there's no custom repository to add.
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bruhautomation&repository=ha-simplifire-inception&category=integration)
 
-Or in HACS, open the menu, choose **Custom repositories**, and add `https://github.com/bruhautomation/ha-simplifire-inception` with the type **Integration**. Then install **SimpliFire Inception** and restart Home Assistant.
+Or open HACS and search for **SimpliFire Inception**. Open it, select **Download**, and restart Home Assistant.
 
 **By hand:** copy `custom_components/simplifire_inception` into your Home Assistant `config/custom_components/` folder, then restart.
 
-**Then set it up:**
+**Then set it up**, if the setup page didn't open by itself:
 
 [![Open your Home Assistant instance and start setting up SimpliFire Inception.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=simplifire_inception)
 

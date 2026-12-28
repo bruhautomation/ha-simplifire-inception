@@ -261,20 +261,6 @@ class InceptionCoordinator(DataUpdateCoordinator[InceptionState]):
         )
         self.async_set_updated_data(self.data.with_command(command, value))
 
-    async def async_send_raw(self, command: str, value: int) -> dict[str, Any]:
-        """Send a command with no entity, wait, and return what changed."""
-        before = dict(self.data.raw)
-        await self._async_call(
-            self.client.async_send_raw_command(self.serial, command, value)
-        )
-        self._record("sent", command=command, value=value, raw=True)
-        await asyncio.sleep(const.SEND_COMMAND_SETTLE_SECONDS)
-        await self.async_refresh()
-        return {
-            "command": f"{command}={value}",
-            "changed": diff_fields(before, self.data.raw),
-        }
-
     @callback
     def async_start_push(self) -> None:
         """Start listening for changes, alongside the regular polling."""

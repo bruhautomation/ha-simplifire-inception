@@ -105,31 +105,6 @@
       }
     }
   },
-  "services": {
-    "send_command": {
-      "name": "Send command (advanced)",
-      "description": "Sends a raw IntelliFire cloud command, such as power=2, to the fireplace, waits a few seconds and returns the status fields that changed. Use it to test whether the Inception accepts commands for settings this integration doesn't cover yet. The cloud rejects names it doesn't know, but accepting a name doesn't mean the fireplace acts on it: check the returned changes.",
-      "fields": {
-        "config_entry_id": {
-          "name": "Fireplace",
-          "description": "The SimpliFire Inception to send to."
-        },
-        "command": {
-          "name": "Command",
-          "description": "Command name: lowercase letters, numbers and underscores."
-        },
-        "value": {
-          "name": "Value",
-          "description": "Whole number from 0 to 10800."
-        }
-      }
-    }
-  },
-  "exceptions": {
-    "entry_not_loaded": {
-      "message": "That SimpliFire Inception isn't set up or isn't loaded."
-    }
-  },
   "issues": {
     "heater_not_confirmed": {
       "title": "{name}: the heater didn't respond",

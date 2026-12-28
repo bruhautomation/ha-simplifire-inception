@@ -31,7 +31,6 @@ The owner's manual says some features "can only be accessed through the applianc
 
 - **Unrecognized status fields** are logged once and listed in the diagnostics download. If your Inception reports something like a background or volume field, please share the diagnostics file.
 - **Change history:** the diagnostics download lists every status field the fireplace changed, and every command Home Assistant sent, since Home Assistant started (the last 100). Change a setting with the remote or the IntelliFire app, then download diagnostics: the history shows which field it changed.
-- **Advanced: `simplifire_inception.send_command`** sends any `name=value` command to the fireplace, so you can test whether a guessed command (for example `background=3`) works. It waits about 8 seconds, re-reads the status and returns the fields that changed (run it from **Developer tools > Actions** to see the result). The cloud rejects names it doesn't know. An empty `changed` list means nothing happened. A changed field is not proof either: the cloud stores some values the Inception then ignores (`pilot` is one), so check the fireplace itself. Command names are limited to lowercase letters, numbers and underscores, and values to 0 to 10800.
 
 ### Behavior worth knowing (from the manual)
 

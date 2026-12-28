@@ -377,50 +377,6 @@ async def test_heater_off_also_turns_thermostat_off(
     assert hass.states.get("climate.living_room_thermostat").state == "off"
 
 
-async def test_send_command_service(
-    hass: HomeAssistant, mock_cloud, config_entry
-) -> None:
-    await setup(hass, mock_cloud, config_entry)
-    await hass.services.async_call(
-        "simplifire_inception",
-        "send_command",
-        {"config_entry_id": config_entry.entry_id, "command": "background", "value": 3},
-        blocking=True,
-    )
-    assert sent_commands(mock_cloud) == ["background=3"]
-
-
-async def test_send_command_service_rejects_bad_names(
-    hass: HomeAssistant, mock_cloud, config_entry
-) -> None:
-    await setup(hass, mock_cloud, config_entry)
-    with pytest.raises(HomeAssistantError):
-        await hass.services.async_call(
-            "simplifire_inception",
-            "send_command",
-            {
-                "config_entry_id": config_entry.entry_id,
-                "command": "power=2&pilot",
-                "value": 1,
-            },
-            blocking=True,
-        )
-    assert sent_commands(mock_cloud) == []
-
-
-async def test_send_command_service_unknown_entry(
-    hass: HomeAssistant, mock_cloud, config_entry
-) -> None:
-    await setup(hass, mock_cloud, config_entry)
-    with pytest.raises(HomeAssistantError):
-        await hass.services.async_call(
-            "simplifire_inception",
-            "send_command",
-            {"config_entry_id": "nope", "command": "power", "value": 1},
-            blocking=True,
-        )
-
-
 async def test_unknown_fields_reported(
     hass: HomeAssistant, mock_cloud, config_entry, caplog
 ) -> None:

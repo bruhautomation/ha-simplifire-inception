@@ -117,4 +117,3 @@ def no_command_delays(monkeypatch: pytest.MonkeyPatch) -> None:
     from custom_components.simplifire_inception import const
 
     monkeypatch.setattr(const, "THERMOSTAT_SECOND_WRITE_DELAY", 0)
-    monkeypatch.setattr(const, "SEND_COMMAND_SETTLE_SECONDS", 0)

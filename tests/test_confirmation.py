@@ -1,4 +1,4 @@
-"""Command confirmation, change history and the send_command result."""
+"""Command confirmation, and change history."""
 
 from __future__ import annotations
 
@@ -137,22 +137,6 @@ async def test_history_shows_changes_made_elsewhere(
     assert events[1]["event"] == "sent"
     assert events[1]["command"] == "height"
     assert "SECRET" not in str(diag)
-
-
-async def test_send_command_returns_changes(
-    hass: HomeAssistant, mock_cloud, config_entry
-) -> None:
-    status = await setup_live(hass, mock_cloud, config_entry)
-    status["_on_post"] = {"pilot": "1", "timestamp": 1797094931}
-    result = await hass.services.async_call(
-        DOMAIN,
-        "send_command",
-        {"config_entry_id": config_entry.entry_id, "command": "pilot", "value": 1},
-        blocking=True,
-        return_response=True,
-    )
-    # timestamp changes on every poll and is not a result of the command.
-    assert result == {"command": "pilot=1", "changed": {"pilot": ["0", "1"]}}
 
 
 async def test_rounded_thermostat_target_counts_as_set(

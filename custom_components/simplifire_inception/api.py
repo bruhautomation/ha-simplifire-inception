@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -87,10 +86,6 @@ KNOWN_POLL_KEYS: frozenset[str] = frozenset(
         "uptime",
     }
 )
-
-# Limits for the advanced send_command service.
-RAW_COMMAND_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
-RAW_VALUE_RANGE = (0, 10800)
 
 
 class SimpliFireError(Exception):
@@ -374,21 +369,6 @@ class SimpliFireCloudClient:
             raise SimpliFireCommandError(
                 f"{command}={value} is outside {low} to {high}"
             )
-        await self._post_command(serial, command, value)
-
-    async def async_send_raw_command(
-        self, serial: str, command: str, value: int
-    ) -> None:
-        """Send a command this integration has no entity for.
-
-        Only used by the advanced send_command service, to find out whether
-        the Inception accepts commands for its menu-only settings.
-        """
-        if not RAW_COMMAND_PATTERN.match(command):
-            raise SimpliFireCommandError(f"{command!r} is not a valid command name")
-        low, high = RAW_VALUE_RANGE
-        if not low <= value <= high:
-            raise SimpliFireCommandError(f"{value} is outside {low} to {high}")
         await self._post_command(serial, command, value)
 
     async def _post_command(self, serial: str, command: str, value: int) -> None:

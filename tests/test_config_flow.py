@@ -6,6 +6,7 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.selector import TextSelector, TextSelectorType
 
 from custom_components.simplifire_inception.const import (
     CONF_POWER_FULL,
@@ -35,6 +36,24 @@ async def test_single_fireplace_creates_entry(hass: HomeAssistant, mock_cloud) -
     assert result["title"] == "Fireplace 1"
     assert result["data"] == {**USER, CONF_SERIAL: SERIAL}
     assert result["result"].unique_id == SERIAL
+
+
+def assert_password_field(result) -> None:
+    """The form asks for the password with a password selector."""
+    field = result["data_schema"].schema[CONF_PASSWORD]
+    assert isinstance(field, TextSelector)
+    assert field.config["type"] == TextSelectorType.PASSWORD
+
+
+async def test_password_is_a_password_field(
+    hass: HomeAssistant, mock_cloud, config_entry
+) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert_password_field(result)
+    config_entry.add_to_hass(hass)
+    assert_password_field(await config_entry.start_reauth_flow(hass))
 
 
 async def test_pick_between_fireplaces(hass: HomeAssistant, mock_cloud) -> None:

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here, following [Keep a Changelog](https://keepachangelog.com).
 
+## 0.5.0
+
+### Removed
+- The `simplifire_inception.send_command` action. It sent unverified commands to the fireplace, with values outside the range each command allows. An automation or script that calls it needs that step removed. To find which field a setting uses, change it with the remote or the IntelliFire app and read the change history in the diagnostics download.
+
+### Security
+- The sign-in forms declare the IntelliFire password as a password field, instead of plain text.
+
 ## 0.4.1
 
 ### Changed

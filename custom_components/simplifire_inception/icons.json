@@ -42,10 +42,5 @@
         "default": "mdi:thermostat"
       }
     }
-  },
-  "services": {
-    "send_command": {
-      "service": "mdi:console-line"
-    }
   }
 }

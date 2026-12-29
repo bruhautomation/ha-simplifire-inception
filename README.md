@@ -53,17 +53,13 @@ If the cloud reports the heater in a different state 45 seconds after a command,
 
 ## Install
 
-**Home Assistant 2026.11 and newer:** SimpliFire Inception is in the Marketplace, which is built in. You don't need a GitHub account.
+**Home Assistant 2026.11 and newer:** HACS is built in as the Marketplace. Go to **Settings > Marketplace**, search for **SimpliFire Inception**, install it and restart Home Assistant.
 
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bruhautomation&repository=ha-simplifire-inception&category=integration)
-
-Or go to **Settings > Marketplace** and search for **SimpliFire Inception**. Open it and select **Install**. The setup page opens when it's done; if Home Assistant asks for a restart first, restart it.
-
-**Older versions, with HACS:** SimpliFire Inception is in the default HACS list, so there's no custom repository to add.
+**Older versions, with HACS:** open HACS, search for **SimpliFire Inception**, download it and restart Home Assistant.
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bruhautomation&repository=ha-simplifire-inception&category=integration)
 
-Or open HACS and search for **SimpliFire Inception**. Open it, select **Download**, and restart Home Assistant.
+**If the search doesn't find it**, add `https://github.com/bruhautomation/ha-simplifire-inception` yourself. In the Marketplace, choose **Add from link** (this needs a connected GitHub account). In HACS, open the menu, choose **Custom repositories**, and add it with the type **Integration**. Then install it and restart Home Assistant.
 
 **By hand:** copy `custom_components/simplifire_inception` into your Home Assistant `config/custom_components/` folder, then restart.
 
